@@ -6,7 +6,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>ChaosChess</AssemblyName>
     <RootNamespace>ChaosChess</RootNamespace>
-    <Version>1.6.1</Version>
+    <Version>1.7.0</Version>
     <SlManaged Condition="'$(SlManaged)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed</SlManaged>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

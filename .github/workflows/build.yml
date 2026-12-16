@@ -39,7 +39,7 @@ jobs:
           cp bin/Release/net48/ChaosChess.dll README.md config.example.yml dist/
           cd dist
           sha256sum ChaosChess.dll > SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: ChaosChess
           path: dist/

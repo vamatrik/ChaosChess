@@ -1,4 +1,5 @@
 using ChaosChess.Chess;
+using ChaosChess.World;
 using ChaosChess.UI;
 using ChaosChess.Input;
 using DisplayKit.Elements;
@@ -333,3 +334,20 @@ Check(roots.Count(p=>p.visible)==31 && roots.Count(p=>p.visible && p.x==37.5f &&
 
 ClubChecks.Run(Check);
 DashboardChecks.Run(Check);
+var gateConfig=new ChaosChess.Config();
+Check(!gateConfig.AllowChessCommandAnywhere && gateConfig.EnableChessPoints && !new ChessPointsConfig().Points.Any(),"command off without points");
+Check(EntryRules.AllowsScp(gateConfig,true),"SCP computers default");
+gateConfig.AllowScpComputers=false;
+Check(!EntryRules.AllowsScp(gateConfig,true) && EntryRules.AllowsScp(gateConfig,false),"SCP PC and command switch");
+Check(EntryRules.NeedsSlot(8,8,false) && !EntryRules.NeedsSlot(8,8,true) && !EntryRules.NeedsSlot(7,8,false),"inventory entry guard");
+var point=new ChessPoint{Room="LczComputerRoom",Zone="LightContainment",Shape="Endroom",Id=1};
+Check(point.Valid() && point.Allows(true,4) && point.Allows(false,4) && !point.Allows(false,4.01f),"both modes and radius boundary");
+Check(point.Matches(point.Room,point.Zone,point.Shape) && !point.Matches(point.Room,"other",point.Shape),"room match");
+point.Mode="e";
+Check(point.Allows(true,0) && !point.Allows(false,0),"E only");
+point.Mode="command";
+Check(!point.Allows(true,0) && point.Allows(false,0),"command only");
+Check(ChessPoint.Parse("e","1,5",out float rad) && rad==1.5f && !ChessPoint.Parse("all","2",out _) && !ChessPoint.Parse("command","-2",out _),"point input validation");
+Check(!new ChessPointsConfig{Points=new(){point,point}}.Valid(),"duplicate point IDs");
+point.X=float.NaN;
+Check(!point.Valid(),"invalid point position");

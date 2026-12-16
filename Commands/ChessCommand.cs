@@ -84,8 +84,14 @@ public sealed class ChessCommand : ICommand
             if (op != "daily" && op != "leaders" && op != "profile" && op != "" && op != "bot" && op != "host" && op != "join" && op != "archive" && op != "time") { response = Help; return false; }
             if (p.Role != RoleTypeId.Spectator)
             {
-                response = T("Подойдите к ПК или осмотрите карту Хаоса. Командой доску открывают наблюдатели.","Use a PC or inspect the Chaos card. Only spectators can open the board by command.");
-                return false;
+                if (op!="") { response=T("Сначала откройте шахматы.","Open chess first."); return false; }
+                if (!plugin.Sessions.OpenPoint(p,out var reason))
+                {
+                    response=reason ?? T("Вход здесь недоступен. Проверьте точку входа, ПК или карту Хаоса.","Unavailable here. Try a chess point, PC or Chaos card.");
+                    return false;
+                }
+                response=T("Шахматы открыты.","Chess opened.");
+                return true;
             }
             if (!plugin.Sessions.OpenSession(p) || !plugin.Sessions.TryGetSession(p, out session)) return false;
         }

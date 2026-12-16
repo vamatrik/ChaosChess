@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ChaosChess.Audio;
 using ChaosChess.Input;
 using ChaosChess.World;
@@ -25,6 +26,7 @@ public sealed class ArcadeSessionManager
         public readonly Config Config;
         public readonly ComputerStation Station;
         public readonly bool Spectator;
+        internal bool FromPoint;
         public float Aspect => Player.ReferenceHub.aspectRatioSync?.AspectRatio ?? 0;
         public bool AllowInternalItemChange { get; private set; }
         public bool HasClickItem => clickSerial != 0 && Player.ReferenceHub.inventory.CurItem.SerialNumber == clickSerial;
@@ -38,7 +40,6 @@ public sealed class ArcadeSessionManager
         private ushort previous, clickSerial;
         private bool temporary, slowed, heavy;
         private bool originalLight;
-
         internal PlayerSession(ArcadeSessionManager owner, Player player, ComputerStation station)
         {
             manager = owner;
@@ -55,7 +56,7 @@ public sealed class ArcadeSessionManager
                 if (Config.EnableStereoSound)
                     audio = ArcadeAudioBank.SpawnStereo(Player, Config.SoundVolume, Config.AudioOnlyForPlayer ? null : Station);
                 Station?.SetActive(Player, audio);
-                Equip();
+                if (!Player.IsSCP) Equip();
                 if (Config.SlownessIntensity > 0 && !Player.HasEffect<Slowness>())
                 {
                     Player.EnableEffect<Slowness>((byte)Math.Min((int)Config.SlownessIntensity, 99));
@@ -114,12 +115,7 @@ public sealed class ArcadeSessionManager
                 {
                     var item = inv.ServerAddItem(ItemType.Flashlight, ItemAddReason.Undefined);
                     if (item == null)
-                    {
-                        inv.ServerSelectItem(0);
-                        if (inv.CurItem.SerialNumber != 0)
-                            throw new InvalidOperationException("Не удалось освободить руки для игры.");
-                        return;
-                    }
+                        throw new InvalidOperationException("Не удалось добавить временный фонарик.");
                     clickSerial = item.ItemSerial;
                     temporary = true;
                 }
@@ -157,6 +153,7 @@ public sealed class ArcadeSessionManager
                 Player.DisableEffect<Slowness>();
             if (heavy && Player.GetEffect<HeavyFooted>()?.Intensity == Math.Min((int)Config.HeavyFootedIntensity, 99))
                 Player.DisableEffect<HeavyFooted>();
+            if (Player.IsSCP) return;
             var inv = Player.ReferenceHub.inventory;
             if (clickSerial != 0 && inv.UserInventory.Items.TryGetValue(clickSerial, out var item))
             {
@@ -185,13 +182,43 @@ public sealed class ArcadeSessionManager
     public bool HasSession(Player p) => p != null && sessions.ContainsKey(p);
     public bool TryGetSession(Player p, out PlayerSession s) => sessions.TryGetValue(p, out s);
 
-    public bool OpenSession(Player p, ComputerStation station = null)
+    internal bool OpenPoint(Player p,out string reason,ChessPoint point=null,Room room=null)
     {
+        reason=null;
+        return p!=null && !p.IsDestroyed && ChaosChessPlugin.Instance.Points.Allowed(p,point!=null,point,room) &&
+            Open(p,null,true,out reason);
+    }
+
+    public bool OpenSession(Player p, ComputerStation station = null) => Open(p,station,false,out _);
+
+    internal bool OpenCard(Player p,out string reason) => Open(p,null,false,out reason);
+
+    private bool Open(Player p, ComputerStation station,bool fromPoint,out string reason)
+    {
+        reason=null;
         if (p == null || p.IsDestroyed || HasSession(p) || station?.ActivePlayer != null) return false;
-        if (p.Role == RoleTypeId.Spectator ? !Config.AllowSpectators || station != null :
+        if (p.Role == RoleTypeId.Spectator ? !Config.AllowSpectators || station != null || fromPoint :
             !p.IsAlive || !(p.ReferenceHub.roleManager.CurrentRole is IFpcRole) ||
-            !(station == null ? Config.AllowChaosKeycardTrigger : Config.EnableWorldComputers)) return false;
-        var session = new PlayerSession(this, p, station);
+            (!fromPoint && !(station == null ? Config.AllowChaosKeycardTrigger : Config.EnableWorldComputers))) return false;
+        if (p.Role!=RoleTypeId.Spectator)
+        {
+            if (p.IsSCP && !EntryRules.AllowsScp(Config,station!=null || fromPoint))
+                reason=Language.English(p) ? "Computer chess is disabled for SCPs." : "Игра за ПК отключена для SCP.";
+            else if (!p.IsSCP)
+            {
+                var items=p.ReferenceHub.inventory.UserInventory.Items;
+                if (EntryRules.NeedsSlot(items.Count, Inventory.MaxSlots,
+                    items.Values.Any(i=>i is ToggleableLightItemBase && i.ItemTypeId==ItemType.Flashlight)))
+                    reason=Language.English(p) ? "Inventory full. Free one slot for the temporary flashlight and try again."
+                        : "Инвентарь полон. Освободите один слот для временного фонарика и попробуйте снова.";
+            }
+            if (reason!=null)
+            {
+                p.SendHint(reason,4f);
+                return false;
+            }
+        }
+        var session = new PlayerSession(this, p, station){ FromPoint=fromPoint };
         sessions.Add(p, session);
         try { session.Start(); return true; }
         catch (Exception ex)

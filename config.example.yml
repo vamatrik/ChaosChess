@@ -1,4 +1,4 @@
-# ChaosChess 1.6.1 | LabAPI
+# ChaosChess 1.7.0 | LabAPI
 enabled: true
 show_station_status: true
 enable_virtual_menu_cursor: true
@@ -13,6 +13,12 @@ review_milliseconds: 450
 
 # Компьютеры на карте и тестовый монитор pcspawn
 enable_world_computers: true
+# Глобальный вход для живых игроков вне командных точек
+allow_chess_command_anywhere: false
+# Локальные точки из points.yml, управление через Remote Admin
+enable_chess_points: true
+# Доступ SCP к компьютерам, точкам и команде
+allow_scp_computers: true
 # Осмотр карты Хаоса. false оставляет обычную змейку.
 allow_chaos_keycard_trigger: true
 # Команда .chess в режиме наблюдателя

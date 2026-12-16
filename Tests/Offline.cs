@@ -107,7 +107,7 @@ namespace ChaosChess.UI
             public float Aspect=16f/9;
             public Config Config=new();
             public Computer Station=new();
-            public bool Spectator, HasClickItem=true;
+            public bool FromPoint, Spectator, HasClickItem=true;
             public void Sound(ArcadeSfx s) {}
             public void Close() {}
         }

@@ -27,11 +27,12 @@ public sealed class ChaosChessPlugin : Plugin<Config>
     public override string Name => "ChaosChess";
     public override string Description => "Шахматы на ПК, карте Хаоса и в наблюдателях";
     public override string Author => "ChaosChess";
-    public override Version Version => new Version(1, 6, 1);
+    public override Version Version => new Version(1, 7, 0);
     public override Version RequiredApiVersion => LabApiProperties.CurrentVersion;
 
     public ArcadeSessionManager Sessions { get; private set; }
     public ArcadeInputManager InputManager { get; private set; }
+    internal PointManager Points { get; private set; }
     public ComputerStationManager Stations { get; private set; }
 
     public override void Enable()
@@ -56,6 +57,9 @@ public sealed class ChaosChessPlugin : Plugin<Config>
         InputManager = new ArcadeInputManager(Config);
         Sessions = new ArcadeSessionManager(InputManager, Config);
         Stations = new ComputerStationManager(OnStationInteracted);
+        Points = new PointManager(this);
+        Points.Reload();
+        InventorySystem.InventoryExtensions.OnInventoryDropped += BeforeInventoryDrop;
 
         ServerEvents.MapGenerated += OnMapGenerated;
         ServerEvents.WaitingForPlayers += OnWaitingForPlayers;
@@ -77,6 +81,9 @@ public sealed class ChaosChessPlugin : Plugin<Config>
 
     public override void Disable()
     {
+        InventorySystem.InventoryExtensions.OnInventoryDropped -= BeforeInventoryDrop;
+        Points?.Clear();
+        Points=null;
         StaticUnityMethods.OnUpdate -= OnUpdate;
         PlayerEvents.Left -= OnPlayerLeft;
         PlayerEvents.ChangingRole -= BeforeRoleChange;
@@ -108,6 +115,7 @@ public sealed class ChaosChessPlugin : Plugin<Config>
     {
         Sessions?.CloseAll();
         Stations?.ClearAll();
+        Points?.Clear();
     }
 
     private void OnWaitingForPlayers()
@@ -116,6 +124,7 @@ public sealed class ChaosChessPlugin : Plugin<Config>
         Sessions?.CloseAll();
         if (Config.EnableWorldComputers && Stations != null && Stations.Stations.Count == 0)
             Stations.ScanAndSpawnAll();
+        Points?.Reload();
     }
 
     private void OnStationInteracted(ComputerStation station, LabApi.Features.Wrappers.Player player)
@@ -133,6 +142,12 @@ public sealed class ChaosChessPlugin : Plugin<Config>
             return;
 
         Sessions.OpenSession(player, station);
+    }
+
+    private void BeforeInventoryDrop(ReferenceHub hub)
+    {
+        var player=Player.Get(hub);
+        if (player!=null) Sessions?.CloseSession(player,true,interrupted:true);
     }
 
     private void OnPlayerLeft(PlayerLeftEventArgs ev)
@@ -174,7 +189,7 @@ public sealed class ChaosChessPlugin : Plugin<Config>
             ev.IsAllowed = false;
             Sessions.RequestExit(ev.Player);
         }
-        else if (Sessions.OpenSession(ev.Player, null))
+        else if (Sessions.OpenCard(ev.Player,out var reason) || reason!=null)
             ev.IsAllowed = false;
     }
 

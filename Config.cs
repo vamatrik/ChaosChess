@@ -10,6 +10,15 @@ public sealed class Config
     [Description("Сделать компьютеры в Лайтах (LczComputerRoom) и Офисах (EzOfficeSmall/Large/Storied) играбельными.")]
     public bool EnableWorldComputers { get; set; } = true;
 
+    [Description("Разрешить живым игрокам открывать шахматы командой .chess откуда угодно. Вне этого режима работают только точки command и both.")]
+    public bool AllowChessCommandAnywhere { get; set; } = false;
+
+    [Description("Включить точки из points.yml, созданные через chesspoint.")]
+    public bool EnableChessPoints { get; set; } = true;
+
+    [Description("Разрешить SCP с управлением от первого лица играть через ПК, точки и команду .chess.")]
+    public bool AllowScpComputers { get; set; } = true;
+
     [Description("Открывать шахматы из консоли для наблюдателей.")]
     public bool AllowSpectators { get; set; } = true;
 

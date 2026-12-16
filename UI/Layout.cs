@@ -215,7 +215,7 @@ internal sealed partial class ChessScreen
         used = 0;
         var rec = ChessStorage.GetOrCreate(session.Player);
         profile.Content = Table.Clean(session.Player.Nickname) + "     /     " + rec.Elo + " ELO";
-        top.Content = session.Spectator ? T("НАБЛЮДАТЕЛЬ","SPECTATOR") : session.Station == null ? T("КАРТА ХАОСА","CHAOS CARD") : T("ТЕРМИНАЛ  ","TERMINAL  ") + session.Station.Id.ToString("00");
+        top.Content = session.Spectator ? T("НАБЛЮДАТЕЛЬ","SPECTATOR") : session.FromPoint ? T("ШАХМАТЫ","CHESS") : session.Station == null ? T("КАРТА ХАОСА","CHAOS CARD") : T("ТЕРМИНАЛ  ","TERMINAL  ") + session.Station.Id.ToString("00");
         footer.Content = session.Spectator ? ".chess bot 2    /    .chess host    /    .chess join ID    /    .chess archive    /    .chess exit" :
             (session.Config.EnableVirtualMenuCursor ? T("Мышь или WASD","Mouse or WASD") : "WASD") + "   /   " +
             (session.HasClickItem ? T("ЛКМ или пробел","Click or Space") : T("Пробел","Space")) + T(" — выбор     /     Присесть — назад     /     .chess exit — выход"," to select     /     Crouch to go back     /     .chess exit to quit");
