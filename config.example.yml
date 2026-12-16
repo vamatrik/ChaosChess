@@ -1,0 +1,37 @@
+# ChaosChess 1.6.1 | LabAPI
+enabled: true
+show_station_status: true
+enable_virtual_menu_cursor: true
+menu_cursor_sensitivity: 1.2
+anchor_max_drift: 0.55
+slowness_intensity: 94
+heavy_footed_intensity: 94
+
+# Необязательный локальный движок. Укажите полный путь к исполняемому файлу.
+stockfish_path: ''
+review_milliseconds: 450
+
+# Компьютеры на карте и тестовый монитор pcspawn
+enable_world_computers: true
+# Осмотр карты Хаоса. false оставляет обычную змейку.
+allow_chaos_keycard_trigger: true
+# Команда .chess в режиме наблюдателя
+allow_spectators: true
+
+# Личный звук по умолчанию. false включает динамики монитора для звуков игры.
+enable_stereo_sound: true
+audio_only_for_player: true
+sound_volume: 0.65
+
+# Шахматный клуб
+enable_chat: true
+chat_global: true
+chat_direct: true
+chat_groups: true
+chat_channels: true
+chat_invites: true
+chat_reactions: true
+chat_presence: true
+chat_notifications: true
+# Общая папка для доверенных портов под одной учётной записью ОС
+chat_share_ports: false

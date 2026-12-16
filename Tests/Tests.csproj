@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../Chess/Daily.txt" LogicalName="Chess.Daily" />
+    <Compile Include="../Chess/Daily.cs;../UI/Dashboard.cs;../Chess/Club.cs;../UI/ClubView.cs;../Chess/ChessEngine.cs;../Chess/Table.cs;../Chess/Review.cs;../Chess/EngineSession.cs;../Chess/MatchRules.cs;../Config.cs;../UI/ChessScreen.cs;../UI/Layout.cs;../UI/Language.cs;../UI/ReportPanel.cs;../UI/Piece.cs;../UI/BoardView.cs" />
+  </ItemGroup>
+</Project>

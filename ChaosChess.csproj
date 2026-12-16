@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>11.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>ChaosChess</AssemblyName>
+    <RootNamespace>ChaosChess</RootNamespace>
+    <Version>1.6.1</Version>
+    <SlManaged Condition="'$(SlManaged)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed</SlManaged>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CS1591;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="Northwood.SCPSL"><HintPath>$(SlManaged)\Northwood.SCPSL.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(SlManaged)\Assembly-CSharp.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(SlManaged)\Assembly-CSharp-firstpass.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="CommandSystem.Core"><HintPath>$(SlManaged)\CommandSystem.Core.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="LabApi"><HintPath>$(SlManaged)\LabApi.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="Mirror"><HintPath>$(SlManaged)\Mirror.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="NorthwoodLib"><HintPath>$(SlManaged)\NorthwoodLib.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="Pooling"><HintPath>$(SlManaged)\Pooling.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(SlManaged)\UnityEngine.CoreModule.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(SlManaged)\UnityEngine.InputLegacyModule.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(SlManaged)\UnityEngine.PhysicsModule.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(SlManaged)\UnityEngine.TextRenderingModule.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.UIElementsModule"><HintPath>$(SlManaged)\UnityEngine.UIElementsModule.dll</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Chess/Daily.txt" LogicalName="Chess.Daily" />
+    <Compile Remove="Tests/**/*.cs" />
+  </ItemGroup>
+</Project>

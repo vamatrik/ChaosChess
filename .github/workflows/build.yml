@@ -1,0 +1,66 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Run offline tests
+        run: dotnet run --project Tests/Tests.csproj -c Release
+      - name: Fetch SCP SL 15.0 public beta references from Steam
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip -o dd.zip
+          echo 'a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53  dd.zip' | sha256sum -c -
+          unzip -q dd.zip
+          chmod +x DepotDownloader
+          echo 'regex:(?i)SCPSL_Data/Managed/.*\.dll$' > list
+          ./DepotDownloader -app 996560 -depot 996561 -branch public-beta -manifest 2099960895125326192 -filelist list -dir server
+          test -s server/SCPSL_Data/Managed/LabApi.dll
+      - name: Compile and package
+        run: |
+          dotnet build ChaosChess.csproj -c Release -p:SlManaged="$RUNNER_TEMP/server/SCPSL_Data/Managed" -p:ContinuousIntegrationBuild=true
+          mkdir dist
+          cp bin/Release/net48/ChaosChess.dll README.md config.example.yml dist/
+          cd dist
+          sha256sum ChaosChess.dll > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ChaosChess
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: plugin
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Publish the tested DLL
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n ChaosChess -D dist
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "ChaosChess $GITHUB_REF_NAME" \
+            --notes "SCP: Secret Laboratory 15.0 public beta · LabAPI 2.0. Install ChaosChess.dll in LabAPI/plugins/global. Stockfish is optional. See the README for setup and compatibility." \
+            ChaosChess.dll config.example.yml SHA256SUMS
